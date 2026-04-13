@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rang Tecnologia — Painel de Contatos</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;0,9..40,800;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1d3e8a;
+    --blue-dark: #14295e;
+    --red: #E83F42;
+    --bg: #f0f2f7;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #8a8fa6;
+    --border: #e2e5ed;
+    --green: #34c77b;
+    --orange: #e8942a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(-8px) } to { opacity:1; transform:translateY(0) } }
+  @keyframes slideUp { from { opacity:0; transform:translateY(14px) } to { opacity:1; transform:translateY(0) } }
+
+  /* ── Header ── */
+  .header {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--blue-dark) 100%);
+    padding: 26px 28px 22px; color: #fff; position: relative; overflow: hidden;
+  }
+  .header::after {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:200px; height:200px; background:rgba(232,63,66,0.08); border-radius:50%;
+  }
+  .header-top { display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:12px; position:relative; z-index:1; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand-icon {
+    width:36px; height:36px; background:var(--red); border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:16px; box-shadow:0 4px 12px rgba(232,63,66,0.4);
+  }
+  .brand-text { font-size:21px; font-weight:800; letter-spacing:-0.5px; }
+  .subtitle { font-size:12.5px; opacity:.7; margin-top:6px; font-weight:500; }
+  .header-actions { display:flex; gap:8px; }
+  .btn-header-ghost {
+    background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.3);
+    padding:9px 16px; border-radius:8px; font-weight:600; cursor:pointer;
+    font-size:12.5px; font-family:inherit; transition:all .2s;
+  }
+  .btn-header-ghost:hover { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.5); }
+  .btn-add {
+    background:var(--red); color:#fff; border:none; padding:9px 18px;
+    border-radius:8px; font-weight:700; cursor:pointer; font-size:12.5px;
+    font-family:inherit; transition:all .2s; box-shadow:0 4px 14px rgba(232,63,66,0.35);
+  }
+  .btn-add:hover { background:#d6343a; transform:translateY(-1px); }
+
+  /* Stats */
+  .stats { display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; position:relative; z-index:1; }
+  .stat-card {
+    background:rgba(255,255,255,.09); border-radius:10px; padding:12px 18px;
+    min-width:80px; border:1px solid rgba(255,255,255,.06);
+  }
+  .stat-value { font-size:26px; font-weight:800; line-height:1; }
+  .stat-label { font-size:10.5px; opacity:.65; margin-top:5px; font-weight:500; }
+
+  /* ── Search ── */
+  .search-bar {
+    padding:14px 28px; background:var(--card); border-bottom:1px solid var(--border);
+    display:flex; gap:12px; align-items:center; flex-wrap:wrap;
+  }
+  .search-wrap { flex:1; min-width:200px; position:relative; }
+  .search-icon { position:absolute; left:14px; top:50%; transform:translateY(-50%); color:var(--muted); pointer-events:none; }
+  .search-input {
+    width:100%; padding:11px 14px 11px 42px; border:1.5px solid var(--border);
+    border-radius:10px; font-size:14px; font-family:inherit; outline:none;
+    transition:all .2s; background:#fafbfd;
+  }
+  .search-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(29,62,138,.08); background:#fff; }
+  .search-input::placeholder { color:#b0b5c5; }
+
+  .filters { display:flex; gap:6px; flex-wrap:wrap; }
+  .chip {
+    padding:7px 14px; border-radius:20px; font-size:11.5px; font-weight:600;
+    cursor:pointer; border:1.5px solid var(--border); background:var(--card);
+    color:var(--muted); transition:all .15s; font-family:inherit; white-space:nowrap;
+  }
+  .chip:hover { border-color:#b0b8cc; color:var(--text); }
+  .chip.active { border-color:var(--blue); background:var(--blue); color:#fff; }
+
+  /* ── List ── */
+  .list-wrap { padding:16px 28px 36px; }
+  .list-meta { font-size:12px; color:var(--muted); margin-bottom:10px; font-weight:500; }
+  .client-list { display:flex; flex-direction:column; gap:5px; }
+
+  .row {
+    padding:13px 16px; display:flex; align-items:center; gap:12px;
+    cursor:pointer; transition:all .15s; border-radius:11px;
+    background:var(--card); border:1px solid var(--border);
+  }
+  .row:hover { background:#f5f7fc; border-color:#d0d6e8; }
+  .row.selected { background:#edf0fa; border:1.5px solid var(--blue); border-radius:11px 11px 0 0; border-bottom:none; }
+  .row.editing { border:1.5px solid var(--red); border-radius:11px 11px 0 0; border-bottom:none; background:#fef8f8; }
+
+  .dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+  .dot.filled { background:var(--green); box-shadow:0 0 6px rgba(52,199,123,.3); }
+  .dot.empty { background:#ddd; }
+
+  .row-info { flex:1; min-width:0; }
+  .row-name { font-weight:700; font-size:13.5px; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .row-sub { font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .badge-status {
+    padding:3px 10px; border-radius:20px; font-size:10.5px; font-weight:700;
+    white-space:nowrap; flex-shrink:0; letter-spacing:.2px;
+  }
+  .badge-ativo { background:#e8faf0; color:#1a8a4a; }
+  .badge-sem { background:#fff3e0; color:#b36b00; }
+
+  .chevron { flex-shrink:0; transition:transform .2s; color:#c0c5d4; }
+  .row.selected .chevron, .row.editing .chevron { transform:rotate(180deg); }
+
+  /* Panels */
+  .detail-panel {
+    background:var(--card); border:1.5px solid var(--blue); border-top:none;
+    border-radius:0 0 11px 11px; padding:20px; animation:slideUp .2s ease;
+  }
+  .edit-panel {
+    background:var(--card); border:1.5px solid var(--red); border-top:none;
+    border-radius:0 0 11px 11px; padding:20px; animation:slideUp .2s ease;
+  }
+  .detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px 24px; }
+  .detail-label { font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+  .detail-value { font-size:14px; margin-top:4px; font-weight:500; word-break:break-word; }
+  .detail-value.empty-val { color:#ccc; }
+
+  .detail-actions { display:flex; gap:8px; margin-top:18px; border-top:1px solid var(--border); padding-top:14px; }
+  .edit-actions { display:flex; gap:8px; margin-top:18px; justify-content:flex-end; border-top:1px solid var(--border); padding-top:14px; }
+
+  /* Buttons */
+  .btn-primary {
+    background:var(--blue); color:#fff; border:none; padding:9px 20px;
+    border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; font-family:inherit; transition:all .2s;
+  }
+  .btn-primary:hover { background:#15306e; transform:translateY(-1px); box-shadow:0 4px 12px rgba(29,62,138,.25); }
+  .btn-ghost {
+    background:transparent; color:var(--blue); border:1.5px solid var(--blue);
+    padding:9px 18px; border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; font-family:inherit; transition:all .2s;
+  }
+  .btn-ghost:hover { background:var(--blue); color:#fff; }
+  .btn-danger {
+    background:var(--red); color:#fff; border:none; padding:9px 16px;
+    border-radius:8px; font-weight:600; cursor:pointer; font-size:13px; font-family:inherit; transition:all .2s;
+  }
+  .btn-danger:hover { background:#c9292c; }
+
+  /* Inputs */
+  .field { margin-bottom:12px; }
+  .field-label { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.3px; margin-bottom:5px; }
+  .field-input {
+    width:100%; padding:10px 14px; border:1.5px solid var(--border); border-radius:8px;
+    font-size:14px; font-family:inherit; outline:none; transition:all .2s; background:#fafbfd;
+  }
+  .field-input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(29,62,138,.08); background:#fff; }
+  select.field-input { cursor:pointer; }
+
+  /* Modal */
+  .overlay {
+    position:fixed; inset:0; z-index:100; background:rgba(20,25,45,.45);
+    display:none; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(3px);
+  }
+  .overlay.show { display:flex; animation:fadeIn .2s ease; }
+  .modal {
+    background:var(--card); border-radius:16px; padding:28px; width:100%; max-width:480px;
+    box-shadow:0 24px 64px rgba(0,0,0,.18); animation:slideUp .3s ease;
+    max-height:90vh; overflow-y:auto;
+  }
+  .modal-title { font-size:18px; font-weight:800; color:var(--blue); margin-bottom:20px; }
+
+  .empty-state {
+    text-align:center; padding:52px 20px; color:var(--muted);
+    background:var(--card); border-radius:12px; border:1px solid var(--border);
+  }
+
+  .toast {
+    position:fixed; top:18px; right:18px; z-index:999;
+    background:var(--blue); color:#fff; padding:12px 24px;
+    border-radius:10px; font-size:13px; font-weight:600;
+    box-shadow:0 8px 30px rgba(29,62,138,.35);
+    animation:fadeIn .3s ease; display:none;
+  }
+  .toast.show { display:block; }
+
+  @media (max-width:600px) {
+    .header { padding:20px 18px 18px; }
+    .search-bar { padding:12px 18px; }
+    .list-wrap { padding:12px 18px 28px; }
+    .detail-grid { grid-template-columns:1fr; }
+    .stat-card { min-width:70px; padding:10px 12px; }
+    .stat-value { font-size:22px; }
+    .badge-status { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- Modal -->
+<div class="overlay" id="addModal">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Adicionar Novo Cliente</div>
+    <div class="field">
+      <div class="field-label">Nome do Cliente *</div>
+      <input class="field-input" id="newCliente" placeholder="Ex: Município de...">
+    </div>
+    <div class="field">
+      <div class="field-label">Responsável</div>
+      <input class="field-input" id="newResponsavel">
+    </div>
+    <div class="field">
+      <div class="field-label">Cargo</div>
+      <input class="field-input" id="newCargo">
+    </div>
+    <div class="field">
+      <div class="field-label">Telefone</div>
+      <input class="field-input" id="newTelefone">
+    </div>
+    <div class="field">
+      <div class="field-label">Email</div>
+      <input class="field-input" id="newEmail">
+    </div>
+    <div class="field">
+      <div class="field-label">Status do Contrato</div>
+      <select class="field-input" id="newStatus">
+        <option value="Ativo">Ativo</option>
+        <option value="Sem Contrato">Sem Contrato</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:18px; justify-content:flex-end;">
+      <button class="btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="addClient()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="brand">
+        <div class="brand-icon">R</div>
+        <span class="brand-text">Rang Tecnologia</span>
+      </div>
+      <div class="subtitle">Painel de Contatos — Responsáveis Cadastrais</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-header-ghost" onclick="resetData()">Restaurar</button>
+      <button class="btn-add" onclick="openModal()">+ Novo Cliente</button>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat-card"><div class="stat-value" id="statTotal" style="color:#fff">0</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-value" id="statFilled" style="color:#7fecb3">0</div><div class="stat-label">Preenchidos</div></div>
+    <div class="stat-card"><div class="stat-value" id="statPending" style="color:#ffb3b3">0</div><div class="stat-label">Pendentes</div></div>
+    <div class="stat-card"><div class="stat-value" id="statAtivo" style="color:#7fecb3">0</div><div class="stat-label">Ativos</div></div>
+    <div class="stat-card"><div class="stat-value" id="statSem" style="color:#ffc97a">0</div><div class="stat-label">Sem Contrato</div></div>
+  </div>
+</div>
+
+<!-- Search -->
+<div class="search-bar">
+  <div class="search-wrap">
+    <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+    </svg>
+    <input class="search-input" id="searchInput" placeholder="Buscar por cliente, responsável ou cargo..." oninput="render()">
+  </div>
+  <div class="filters">
+    <button class="chip active" data-filter="todos" onclick="setFilter('todos',this)">Todos</button>
+    <button class="chip" data-filter="preenchidos" onclick="setFilter('preenchidos',this)">Preenchidos</button>
+    <button class="chip" data-filter="pendentes" onclick="setFilter('pendentes',this)">Pendentes</button>
+    <button class="chip" data-filter="ativos" onclick="setFilter('ativos',this)">Ativos</button>
+    <button class="chip" data-filter="sem_contrato" onclick="setFilter('sem_contrato',this)">Sem Contrato</button>
+  </div>
+</div>
+
+<!-- List -->
+<div class="list-wrap">
+  <div class="list-meta" id="listMeta"></div>
+  <div class="client-list" id="clientList"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'rang-clientes-html-v3';
+
+const INITIAL = [
+  {id:1,cliente:"Águas de Chapecó",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:2,cliente:"Águas Mornas",responsavel:"Jose Alcione da Silva",cargo:"Coordenador de Saúde",telefone:"(48) 98412-0662",email:"alcione@saude.gov.br",status:"Ativo"},
+  {id:3,cliente:"Ametista do Sul",responsavel:"Rafael Barboza",cargo:"Assistente Administrativo",telefone:"(55) 99611-9519",email:"rafabarboza@outlook.com",status:"Sem Contrato"},
+  {id:4,cliente:"Anchieta",responsavel:"Patricia Campana",cargo:"Assistente Administrativo",telefone:"(49) 9147-0618",email:"",status:"Ativo"},
+  {id:5,cliente:"Anitápolis",responsavel:"Linkom Willam Hanck",cargo:"Secretário Municipal",telefone:"(48) 99647-2471",email:"sms@anitapolis.sc.gov.br",status:"Ativo"},
+  {id:6,cliente:"Antonio Carlos",responsavel:"Katia Coelho",cargo:"Assistente Administrativo",telefone:"(48) 99625-8555",email:"saude@antoniocarlos.sc.gov.br",status:"Ativo"},
+  {id:7,cliente:"Arroio Trinta",responsavel:"Juliana Moll / Thaise",cargo:"Bióloga",telefone:"(49) 99911-9494 / (49) 99219-483",email:"saude@arroiotrinta.sc.gov.br",status:"Ativo"},
+  {id:8,cliente:"Atibaia",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:9,cliente:"Bandeirante",responsavel:"Carolini Lalisse Heinz",cargo:"Auxiliar Administrativo",telefone:"(49) 99122-9287",email:"diretora.saude@bandeirante.sc.gov.br",status:"Ativo"},
+  {id:10,cliente:"Barra Bonita",responsavel:"Fransiele Caneppele",cargo:"Coordenadora",telefone:"(49) 98438-8380",email:"",status:"Ativo"},
+  {id:11,cliente:"Belmonte",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:12,cliente:"Bom Jardim da Serra",responsavel:"Fernanda Zanete",cargo:"Diretora",telefone:"(49) 99173-3046",email:"",status:"Ativo"},
+  {id:13,cliente:"Bom Jesus do Oeste",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:14,cliente:"Bragança",responsavel:"Gilmarques",cargo:"T.I",telefone:"(91) 8256-3888",email:"marques@braganca.pa.gov.br",status:"Sem Contrato"},
+  {id:15,cliente:"Caibi",responsavel:"Manuela Ferronato Rodrigues dos Santos",cargo:"Não informado",telefone:"(49) 98819-4139",email:"",status:"Ativo"},
+  {id:16,cliente:"Calmon",responsavel:"Dalila Carolina Koch",cargo:"Auxiliar Administrativo",telefone:"(49) 99805-0417",email:"dalila@calmon.sc.gov.br",status:"Ativo"},
+  {id:17,cliente:"Campo Erê",responsavel:"Juliano Wrtha",cargo:"Coordenador(a) de Saúde",telefone:"(49) 99903-2153",email:"saude@campoere.sc.gov.br",status:"Ativo"},
+  {id:18,cliente:"Canelinha",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:19,cliente:"Cantagalo",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:20,cliente:"Consórcio CIS Macro Sul",responsavel:"Luiz Cesar Donato",cargo:"Diretor Executivo",telefone:"(48) 99111-5359",email:"diretora@cismacrosul.sc.gov.br",status:"Ativo"},
+  {id:21,cliente:"Consórcio CIG Amerios",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:22,cliente:"Consórcio CIS Amerios",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:23,cliente:"Consórcio CIS Amosc",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:24,cliente:"Cunha Porã",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:25,cliente:"Cunhataí",responsavel:"Giannina Weber",cargo:"Vigilância",telefone:"(49) 98417-4233",email:"vigilancia@cunhatai.sc.gov.br",status:"Ativo"},
+  {id:26,cliente:"Descanso",responsavel:"Alesandra Tumelero",cargo:"Assistente Administrativo",telefone:"(49) 99192-1925",email:"aletumelero@yahoo.com.br",status:"Ativo"},
+  {id:27,cliente:"Elite",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:28,cliente:"Erval Seco",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:29,cliente:"Erval Velho",responsavel:"Revenda Ingá",cargo:"Revenda",telefone:"2018-1009",email:"",status:"Ativo"},
+  {id:30,cliente:"Faxinal dos Guedes",responsavel:"Melissa da Silva Soares",cargo:"Gerente de Treinamentos",telefone:"(17) 99194-1729",email:"operacao@ailine.com.br",status:"Ativo"},
+  {id:31,cliente:"Flor da Serra do Sul",responsavel:"Fernanda Sutile",cargo:"Coordenadora AB",telefone:"(46) 98802-3083",email:"",status:"Ativo"},
+  {id:32,cliente:"Fraiburgo",responsavel:"Nubia Valeria",cargo:"Assistente Administrativo",telefone:"(49) 99928-0553",email:"",status:"Ativo"},
+  {id:33,cliente:"Galvão",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:34,cliente:"Governador Celso Ramos",responsavel:"Giovane Pereira Avila",cargo:"RH",telefone:"(48) 99177-9656",email:"07817960917@governadorcelsoramos.com",status:"Ativo"},
+  {id:35,cliente:"Grão Pará",responsavel:"Zanoni Meira de Araújo Filho",cargo:"Auxiliar Administrativo",telefone:"(71) 99607-0077",email:"zanoni.araujo@graopara.sc.gov.br",status:"Ativo"},
+  {id:36,cliente:"Guaraciaba",responsavel:"Jocélia da Silva",cargo:"Chefe de Setor/Controle Avaliação",telefone:"(49) 98841-8756",email:"joce.meurer@gmail.com",status:"Ativo"},
+  {id:37,cliente:"Hospital de Arroio Trinta (São Roque)",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:38,cliente:"Hospital Biguaçu",responsavel:"Kamily Horrany Andrade Ferreira",cargo:"RH",telefone:"(48) 99115-8206",email:"rh@hospitalrhn.com.br",status:"Ativo"},
+  {id:39,cliente:"Hospital de Major Vieira",responsavel:"Sanayana / Tainá Iarrocheski",cargo:"Diretora Hospitalar / Administrativo",telefone:"(47) 9185-8312 / (47) 9776-2893",email:"",status:"Ativo"},
+  {id:40,cliente:"Hospital de Salto Veloso",responsavel:"Angela",cargo:"",telefone:"(49) 9903-7366",email:"",status:"Ativo"},
+  {id:41,cliente:"Hospital Santa Cecilia",responsavel:"Camila Alves Ferreira",cargo:"Assistente Administrativo",telefone:"(42) 99803-1797",email:"cahf1030@gmail.com",status:"Ativo"},
+  {id:42,cliente:"UPA Biguaçu - Ibhases",responsavel:"Cibely Oliveira dos Santos",cargo:"Assistente Administrativo",telefone:"(48) 99610-0917",email:"oliveirabely593@gmail.com",status:"Ativo"},
+  {id:43,cliente:"Ibicaré",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:44,cliente:"IGAPS - Tijucas (Hospitalar)",responsavel:"Rosemere A. Rocha / Fernanda Alves",cargo:"Analista RH / Gerente Adm.",telefone:"(48) 99124-4528 / (48) 99183-8530",email:"rh.tijucas@igaps.org.br",status:"Ativo"},
+  {id:45,cliente:"IGAPS - Urubici (Hospitalar)",responsavel:"Gabriela",cargo:"Recursos Humanos",telefone:"(49) 99181-2049",email:"adm.tijucas@igaps.org.br",status:"Ativo"},
+  {id:46,cliente:"Igaratá",responsavel:"João Michael da Silva",cargo:"Enfermeiro RT",telefone:"(11) 95650-1604",email:"rt.prontoatendimento.igt@gmail.com",status:"Ativo"},
+  {id:47,cliente:"Innove",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:48,cliente:"Iomerê",responsavel:"Fabíola Ansiliero de Paula",cargo:"Assistente Administrativo",telefone:"(49) 98831-9189",email:"fabiola@iomere.sc.gov.br",status:"Ativo"},
+  {id:49,cliente:"Iporã do Oeste",responsavel:"Rosane Muller",cargo:"Assessora",telefone:"(49) 99199-2030",email:"mullerrosane15@gmail.com",status:"Sem Contrato"},
+  {id:50,cliente:"Iraceminha",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:51,cliente:"Iraí",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:52,cliente:"Itapiranga",responsavel:"Elaine Simonetti Zappani",cargo:"Enfermeira",telefone:"(49) 92003-4898",email:"",status:"Sem Contrato"},
+  {id:53,cliente:"IGAPS - Itu (Hospitalar)",responsavel:"Daniel da Silva Claro / Ademir Pinto",cargo:"Assistente T.I / Técnico T.I",telefone:"(11) 93902-7136 / (11) 97433-1552",email:"danielclaro98@gmail.com",status:"Ativo"},
+  {id:54,cliente:"Jardinópolis",responsavel:"Andreia Serafini Disarz",cargo:"Coordenadora APS",telefone:"(49) 98417-4585",email:"saude@jardinopolis.sc.gov.br",status:"Ativo"},
+  {id:55,cliente:"Joaçaba",responsavel:"Juliane Salvadori",cargo:"Coordenadora APS",telefone:"(49) 98895-2398",email:"",status:"Ativo"},
+  {id:56,cliente:"Leoberto Leal",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:57,cliente:"Major Gercino",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:58,cliente:"Maravilha",responsavel:"Josaine Schneider",cargo:"Coordenadora Atenção Básica",telefone:"(49) 99904-0602",email:"josaine.schneider@gmail.com",status:"Ativo"},
+  {id:59,cliente:"Marema",responsavel:"Jaquelini Moro",cargo:"Coordenadora APS",telefone:"(49) 99823-5820",email:"",status:"Ativo"},
+  {id:60,cliente:"Mondaí",responsavel:"",cargo:"Saiu",telefone:"",email:"",status:"Ativo"},
+  {id:61,cliente:"Nova Erechim",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:62,cliente:"Nova Itaberaba",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:63,cliente:"Nova Laranjeiras",responsavel:"Juceli Carmen Brugnerotto Balbinoti",cargo:"Coordenadora APS",telefone:"(42) 99901-4342",email:"saudenljuce@hotmail.com",status:"Ativo"},
+  {id:64,cliente:"Nova Trento",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:65,cliente:"Orleans",responsavel:"Odirlei",cargo:"Revenda - NewComp",telefone:"(48) 99880-495",email:"",status:"Ativo"},
+  {id:66,cliente:"Palma Sola",responsavel:"",cargo:"",telefone:"",email:"",status:"Sem Contrato"},
+  {id:67,cliente:"Paulo Lopes",responsavel:"Suelen Cardoso da Silveira de Souza",cargo:"Enfermeira Coordenadora APS",telefone:"(48) 98844-7275",email:"enfupa.suelen@gmail.com",status:"Ativo"},
+  {id:68,cliente:"Princesa",responsavel:"Maria Eohlmuth Bisutti",cargo:"AG Administrativo",telefone:"(49) 98426-1293",email:"saude@princesa.sc.gov.br",status:"Ativo"},
+  {id:69,cliente:"Rio Bonito do Iguaçu",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:70,cliente:"Rio do Campo",responsavel:"Marcos Vilela",cargo:"Coordenador APS",telefone:"(47) 99623-0091",email:"",status:"Sem Contrato"},
+  {id:71,cliente:"Rio Fortuna",responsavel:"Rosinete Schueroff",cargo:"Assistente Social / Controle e Avaliação",telefone:"(48) 99115-8581",email:"tfdsauderf@gmail.com",status:"Ativo"},
+  {id:72,cliente:"Rodeio Bonito",responsavel:"",cargo:"",telefone:"",email:"",status:"Sem Contrato"},
+  {id:73,cliente:"Salto Veloso (Hospitalar)",responsavel:"Angela Cristina Pasqual",cargo:"Enfermeira",telefone:"(49) 99903-7366",email:"pasqual.angela2017@gmail.com",status:"Ativo"},
+  {id:74,cliente:"Santa Rosa de Lima",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:75,cliente:"Santa Terezinha",responsavel:"Adilson Alves Wollinger",cargo:"Assistente Administrativo",telefone:"(47) 99790-7061",email:"aalveswolinger@yahoo.com.br",status:"Ativo"},
+  {id:76,cliente:"Santa Terezinha do Progresso",responsavel:"Sonia Kobs",cargo:"Diretor Administrativo",telefone:"(49) 99978-9469",email:"soniakobs263@gmail.com",status:"Ativo"},
+  {id:77,cliente:"Santiago do Sul",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:78,cliente:"São João Batista",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:79,cliente:"São João do Oeste",responsavel:"Fabiane Anschau",cargo:"Assistente Administrativo",telefone:"(49) 3636-3407",email:"",status:"Ativo"},
+  {id:80,cliente:"São Martinho",responsavel:"Gisele Gusmão Corrêa",cargo:"Secretária Municipal",telefone:"(48) 99926-4108",email:"secsaude@saomartinho.sc.gov.br",status:"Ativo"},
+  {id:81,cliente:"São Miguel da Boa Vista",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:82,cliente:"São Pedro de Alcântara",responsavel:"Camila Schmidt",cargo:"Coordenadora de Saúde",telefone:"(48) 98413-9208",email:"camilasaude@pmspa.sc.gov.br",status:"Ativo"},
+  {id:83,cliente:"Saudades",responsavel:"Marina Lunardi",cargo:"Enfermeira",telefone:"(49) 9188-2586",email:"",status:"Ativo"},
+  {id:84,cliente:"Seberi",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:85,cliente:"Siderópolis",responsavel:"Odirlei",cargo:"Revenda - NewComp",telefone:"(48) 99880-495",email:"",status:"Ativo"},
+  {id:86,cliente:"Sul Brasil",responsavel:"Revenda Ingá",cargo:"Revenda",telefone:"2018-1009",email:"",status:"Ativo"},
+  {id:87,cliente:"Tangará",responsavel:"",cargo:"Saiu",telefone:"",email:"",status:"Ativo"},
+  {id:88,cliente:"Taquaruçu do Sul",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:89,cliente:"Tigrinhos",responsavel:"Izoldi Avani Zilke",cargo:"Diretora",telefone:"(49) 98433-7560",email:"izilke@yahoo.com.br",status:"Ativo"},
+  {id:90,cliente:"Timbó Grande",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:91,cliente:"Tubarão",responsavel:"Flavia Matos Moro",cargo:"Coordenadora Farmácia",telefone:"(48) 99634-0102",email:"",status:"Sem Contrato"},
+  {id:92,cliente:"Tunápolis",responsavel:"Daiane Scheren",cargo:"Diretora Adjunta",telefone:"(49) 93300-4157",email:"psf@tunapolis.sc.gov.br",status:"Ativo"},
+  {id:93,cliente:"Tracuateua",responsavel:"Gilmarques",cargo:"T.I",telefone:"(91) 8256-3888",email:"marques@braganca.pa.gov.br",status:"Ativo"},
+  {id:94,cliente:"União do Oeste",responsavel:"",cargo:"",telefone:"",email:"",status:"Ativo"},
+  {id:95,cliente:"Unirad",responsavel:"Lucas",cargo:"TI",telefone:"(51) 99933-147",email:"",status:"Ativo"},
+  {id:96,cliente:"Unochapecó",responsavel:"Franciely",cargo:"",telefone:"(49) 99311-260",email:"",status:"Ativo"},
+  {id:97,cliente:"Vargeão",responsavel:"Gessica Stocco",cargo:"Enfermeira",telefone:"(49) 98815-1013",email:"gessicastocco@hotmail.com",status:"Ativo"},
+  {id:98,cliente:"Vicente Dutra",responsavel:"Yasmin Sabrina Costa",cargo:"Não informado",telefone:"(55) 99201-9248",email:"",status:"Sem Contrato"},
+  {id:99,cliente:"Veranópolis",responsavel:"Revenda AJDR",cargo:"Revenda",telefone:"(48) 99609-869",email:"",status:"Ativo"},
+];
+
+let clients = [];
+let currentFilter = 'todos';
+let selectedId = null;
+let editingId = null;
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) { clients = JSON.parse(raw); }
+    else { clients = JSON.parse(JSON.stringify(INITIAL)); save(); }
+  } catch { clients = JSON.parse(JSON.stringify(INITIAL)); }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clients)); } catch(e) { console.error(e); }
+}
+
+function norm(s) { return (s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  selectedId = null; editingId = null;
+  render();
+}
+
+function openModal() { document.getElementById('addModal').classList.add('show'); }
+function closeModal() {
+  document.getElementById('addModal').classList.remove('show');
+  ['newCliente','newResponsavel','newCargo','newTelefone','newEmail'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('newStatus').value = 'Ativo';
+}
+
+function addClient() {
+  const nome = document.getElementById('newCliente').value.trim();
+  if (!nome) return;
+  const maxId = clients.reduce((m,c) => Math.max(m,c.id), 0);
+  clients.push({
+    id: maxId+1, cliente: nome,
+    responsavel: document.getElementById('newResponsavel').value.trim(),
+    cargo: document.getElementById('newCargo').value.trim(),
+    telefone: document.getElementById('newTelefone').value.trim(),
+    email: document.getElementById('newEmail').value.trim(),
+    status: document.getElementById('newStatus').value,
+  });
+  clients.sort((a,b) => a.cliente.localeCompare(b.cliente,'pt-BR'));
+  save(); closeModal(); showToast('Cliente adicionado!'); render();
+}
+
+function selectClient(id) {
+  if (editingId) return;
+  selectedId = selectedId === id ? null : id;
+  editingId = null; render();
+}
+function startEdit(id) { editingId = id; selectedId = null; render(); }
+function cancelEdit() { editingId = null; render(); }
+
+function saveEdit(id) {
+  const c = clients.find(x => x.id === id);
+  if (!c) return;
+  c.responsavel = document.getElementById('edit-responsavel').value.trim();
+  c.cargo = document.getElementById('edit-cargo').value.trim();
+  c.telefone = document.getElementById('edit-telefone').value.trim();
+  c.email = document.getElementById('edit-email').value.trim();
+  c.status = document.getElementById('edit-status').value;
+  save(); editingId = null; showToast('Contato atualizado!'); render();
+}
+
+function deleteClient(id) {
+  if (!confirm('Excluir este cliente?')) return;
+  clients = clients.filter(c => c.id !== id);
+  save(); selectedId = null; editingId = null; showToast('Cliente removido.'); render();
+}
+
+function resetData() {
+  if (!confirm('Restaurar todos os dados para o original? As alterações serão perdidas.')) return;
+  clients = JSON.parse(JSON.stringify(INITIAL));
+  save(); selectedId = null; editingId = null; showToast('Dados restaurados.'); render();
+}
+
+function render() {
+  const q = norm(document.getElementById('searchInput').value);
+  const filtered = clients.filter(c => {
+    const match = !q || norm(c.cliente).includes(q) || norm(c.responsavel).includes(q) || norm(c.cargo).includes(q);
+    if (currentFilter === 'preenchidos') return match && c.responsavel;
+    if (currentFilter === 'pendentes') return match && !c.responsavel;
+    if (currentFilter === 'ativos') return match && c.status === 'Ativo';
+    if (currentFilter === 'sem_contrato') return match && c.status === 'Sem Contrato';
+    return match;
+  });
+
+  const total = clients.length;
+  const filled = clients.filter(c => c.responsavel).length;
+  const ativos = clients.filter(c => c.status === 'Ativo').length;
+  const sem = clients.filter(c => c.status === 'Sem Contrato').length;
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statFilled').textContent = filled;
+  document.getElementById('statPending').textContent = total - filled;
+  document.getElementById('statAtivo').textContent = ativos;
+  document.getElementById('statSem').textContent = sem;
+  document.getElementById('listMeta').textContent = `Exibindo ${filtered.length} de ${total} clientes`;
+
+  const list = document.getElementById('clientList');
+  let html = '';
+
+  filtered.forEach(c => {
+    const isSel = selectedId === c.id;
+    const isEd = editingId === c.id;
+    const has = !!c.responsavel;
+    const isSem = c.status === 'Sem Contrato';
+    const rowClass = isEd ? 'row editing' : isSel ? 'row selected' : 'row';
+    const sub = has ? esc(c.responsavel) + (c.cargo ? ' · ' + esc(c.cargo) : '') : 'Sem responsável cadastrado';
+
+    html += `<div>`;
+    html += `<div class="${rowClass}" onclick="selectClient(${c.id})">
+      <span class="dot ${has?'filled':'empty'}"></span>
+      <div class="row-info">
+        <div class="row-name">${esc(c.cliente)}</div>
+        <div class="row-sub">${sub}</div>
+      </div>
+      <span class="badge-status ${isSem?'badge-sem':'badge-ativo'}">${esc(c.status)}</span>
+      <svg class="chevron" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>`;
+
+    if (isSel && !isEd) {
+      html += `<div class="detail-panel">
+        <div class="detail-grid">
+          <div><div class="detail-label">Responsável</div><div class="detail-value ${c.responsavel?'':'empty-val'}">${c.responsavel?esc(c.responsavel):'—'}</div></div>
+          <div><div class="detail-label">Cargo</div><div class="detail-value ${c.cargo?'':'empty-val'}">${c.cargo?esc(c.cargo):'—'}</div></div>
+          <div><div class="detail-label">Telefone</div><div class="detail-value ${c.telefone?'':'empty-val'}">${c.telefone?esc(c.telefone):'—'}</div></div>
+          <div><div class="detail-label">Email</div><div class="detail-value ${c.email?'':'empty-val'}">${c.email?esc(c.email):'—'}</div></div>
+          <div><div class="detail-label">Status Contrato</div><div class="detail-value"><span class="badge-status ${isSem?'badge-sem':'badge-ativo'}">${esc(c.status)}</span></div></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-primary" onclick="event.stopPropagation();startEdit(${c.id})">Editar</button>
+          <button class="btn-danger" onclick="event.stopPropagation();deleteClient(${c.id})">Excluir</button>
+        </div>
+      </div>`;
+    }
+
+    if (isEd) {
+      html += `<div class="edit-panel" onclick="event.stopPropagation()">
+        <div class="detail-grid">
+          <div><div class="field-label">Responsável</div><input class="field-input" id="edit-responsavel" value="${esc(c.responsavel)}"></div>
+          <div><div class="field-label">Cargo</div><input class="field-input" id="edit-cargo" value="${esc(c.cargo)}"></div>
+          <div><div class="field-label">Telefone</div><input class="field-input" id="edit-telefone" value="${esc(c.telefone)}"></div>
+          <div><div class="field-label">Email</div><input class="field-input" id="edit-email" value="${esc(c.email)}"></div>
+          <div><div class="field-label">Status Contrato</div><select class="field-input" id="edit-status"><option value="Ativo" ${c.status==='Ativo'?'selected':''}>Ativo</option><option value="Sem Contrato" ${c.status==='Sem Contrato'?'selected':''}>Sem Contrato</option></select></div>
+        </div>
+        <div class="edit-actions">
+          <button class="btn-ghost" onclick="cancelEdit()">Cancelar</button>
+          <button class="btn-primary" onclick="saveEdit(${c.id})">Salvar</button>
+        </div>
+      </div>`;
+    }
+
+    html += `</div>`;
+  });
+
+  if (filtered.length === 0) {
+    html = `<div class="empty-state">
+      <div style="font-size:36px;margin-bottom:8px">&#128270;</div>
+      <div style="font-weight:700;font-size:15px">Nenhum cliente encontrado</div>
+      <div style="font-size:13px;margin-top:4px;color:#aaa">Tente ajustar a busca ou o filtro.</div>
+    </div>`;
+  }
+
+  list.innerHTML = html;
+}
+
+document.getElementById('addModal').addEventListener('click', closeModal);
+loadData();
+render();
+</script>
+</body>
+</html>
